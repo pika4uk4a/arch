@@ -1,0 +1,68 @@
+workspace {
+    name "Учебный Сервис Доставки"
+    !identifiers hierarchical
+
+    model {
+        // --- C1: Контекст ---
+        user           = person "User"           "Пользователь (и отправитель, и получатель)"
+        courier        = person "Courier"        "Курьер"
+        administrator  = person "Administrator"  "Администратор системы"
+
+        deliveryApp = softwareSystem "DeliveryApp" "Сервис управления доставками" {
+
+            // --- C2: Контейнеры ---
+            userService     = container "User Service"      "Регистрация и профиль пользователя"       "Spring Boot"
+            deliveryService = container "Delivery Service"  "Создание и участие в доставках"           "Spring Boot"
+            courierService  = container "Courier Service"   "Подтверждение завершения доставки"        "Spring Boot"
+        }
+
+        // --- C1: Взаимодействия контекста ---
+        user          -> deliveryApp.userService      "POST /users, GET /users/{id}"                     "REST/HTTPS"
+        user          -> deliveryApp.deliveryService  "POST /deliveries"                                  "REST/HTTPS"
+        user          -> deliveryApp.deliveryService  "POST /deliveries/{id}/join"                        "REST/HTTPS"
+
+        courier       -> deliveryApp.courierService   "POST /courier/{deliveryId}/complete"               "REST/HTTPS"
+
+        deliveryApp.courierService  -> deliveryApp.deliveryService "completeDelivery()"    "REST/JSON"
+        deliveryApp.deliveryService -> user                       "Notify user of delivery status" "REST/HTTPS"
+
+        administrator -> deliveryApp.userService      "CRUD /users/**"                                    "REST/HTTPS"
+        administrator -> deliveryApp.deliveryService  "CRUD /deliveries/**"                               "REST/HTTPS"
+        administrator -> deliveryApp.courierService   "CRUD /courier/**"                                  "REST/HTTPS"
+    }
+
+    views {
+        // --- C1: Диаграмма контекста ---
+        systemContext deliveryApp {
+            include *
+            autolayout lr
+        }
+
+        // --- C2: Диаграмма контейнеров ---
+        container deliveryApp {
+            include *
+            autolayout lr
+        }
+
+        // --- C3: Компоненты Delivery Service (пример) ---
+        component deliveryApp.deliveryService "DeliveryComponents" {
+            include deliveryApp.deliveryService
+            autolayout lr
+        }
+
+        // --- Динамический сценарий: создание и участие в доставке ---
+        dynamic deliveryApp "DeliveryFlow" "Создать доставку и присоединиться" {
+            user                              -> deliveryApp.userService      "POST /users"
+            user                              -> deliveryApp.deliveryService  "POST /deliveries"
+            user                              -> deliveryApp.deliveryService  "POST /deliveries/{id}/join"
+            deliveryApp.deliveryService       -> user                          "200 OK с данными доставки"
+        }
+
+        // --- Динамический сценарий: курьер завершает доставку ---
+        dynamic deliveryApp "CourierFlow" "Курьер завершает доставку" {
+            courier                           -> deliveryApp.courierService   "POST /courier/{deliveryId}/complete"
+            deliveryApp.courierService        -> deliveryApp.deliveryService  "completeDelivery()"
+            deliveryApp.deliveryService       -> user                          "Notify user of completion"
+        }
+    }
+}

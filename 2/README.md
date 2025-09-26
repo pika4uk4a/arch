@@ -91,16 +91,6 @@ docker-compose up -d --build
 - **Auth Service Swagger**: http://localhost:8000/docs
 - **Orders Service Swagger**: http://localhost:8001/docs
 
-#### Авторизация в Swagger UI
-
-1. Откройте Swagger UI для нужного сервиса
-2. Нажмите кнопку "Authorize" (зеленая кнопка в правом верхнем углу)
-3. Введите данные предустановленного пользователя:
-   - **username**: `admin`
-   - **password**: `secret`
-4. Нажмите "Authorize"
-5. Теперь вы можете тестировать все protected endpoints
-
 ## Предустановленные пользователи
 
 При запуске системы автоматически создается мастер пользователь:

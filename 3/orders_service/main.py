@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, Depends, status, Request
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from enum import Enum
 from pydantic import BaseModel, Field, validator, model_validator
 from datetime import datetime, date
@@ -169,16 +170,10 @@ async def shutdown_event():
     await close_db_pool()
     logger.info("Database connection pool closed")
 
+security = HTTPBearer()
 
-async def get_current_user(request: Request):
-    auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Authorization header missing"
-        )
-    
-    token = auth_header.split(" ")[1] if " " in auth_header else auth_header
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    token = credentials.credentials
     
     async with httpx.AsyncClient() as client:
         try:

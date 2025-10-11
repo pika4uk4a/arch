@@ -84,7 +84,7 @@ ON CONFLICT DO NOTHING;
 
 INSERT INTO orders (client_id, total_amount, status, payment_method, delivery_type, delivery_address_id, estimated_delivery)
 VALUES
-    (2, 59.98, 'created', 'card', 'standard', 1, CURRENT_DATE + INTERVAL '3 days')
+    (2, 49.99, 'created', 'card', 'standard', 1, CURRENT_DATE + INTERVAL '3 days')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO order_items (order_id, product_id, name, quantity, price)
